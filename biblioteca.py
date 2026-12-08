@@ -1,5 +1,19 @@
 import os
 
+def voltar_menu():
+    input("\nPara voltar ao menu, pressione ENTER: ")
+    limpar_tela()
+    return
+
+def mostrar_livros():
+    for item in biblioteca['livros']:
+        if item in biblioteca['emprestados']:
+            print(f'{item} - Emprestado')
+            
+        else:
+            print(f'{item} - Disponível')
+
+
 def limpar_tela():
     if os.name == "nt":
         os.system("cls")
@@ -48,10 +62,10 @@ def cadastrar_livro():
         else:
             biblioteca['livros'].append(escolha)
             biblioteca['livrosadd'].append(escolha)
-            print("Livro cadastrado com sucesso.")
-            input("Para voltar ao menu, digite ENTER: ")
             limpar_tela()
-            return
+            print("Livro cadastrado com sucesso.\n")
+        mostrar_livros()
+        voltar_menu()
 
 def listar_livros():
     limpar_tela()
@@ -59,22 +73,14 @@ def listar_livros():
     if not biblioteca['livros']:
         
         print("Não há livros cadastrados.")
-        input("\nPara voltar ao menu, presione ENTER: ")
-        limpar_tela()
-        return
+        voltar_menu()
     
         
     else:
-        for item in biblioteca['livros']:
-            if item in biblioteca['emprestados']:
-                print(f'{item} - Emprestado')
-            
-            else:
-                print(f'{item} - Disponível')
+        print("Livros disponíveis:\n")
+        mostrar_livros()
                 
-        input("\nPara voltar ao menu, digite ENTER: ")
-        limpar_tela()
-        return
+        voltar_menu()
     
 def emprestar_livro():
     
@@ -82,100 +88,172 @@ def emprestar_livro():
     
     if not biblioteca['livros']:
         print("Não há livros para emprestar.")
-        input("Para voltar ao menu, pressione ENTER: ")
-        limpar_tela()
-        return
+        voltar_menu()
     
-    for item in biblioteca['livros']:
+    else:
+        print("Livros disponíveis:\n")
+        mostrar_livros()
         
-        if item in biblioteca['emprestados']:
-            print(f'{item} - Emprestado')
+        while True:
             
-        else:
-            print(f'{item} - Disponível')
-    
-    while True:
+            escolha = input("\nDigite o livro que deseja emprestar: ").strip().title()
+            
+            if escolha in biblioteca['emprestados']:
+                print("Livro já emprestado.")
+                continue
+                
+            elif escolha not in biblioteca['livros']:
+                print("O livro não está listado.")
+                continue
+                
+            else:
+                biblioteca['emprestados'].append(escolha)
+                limpar_tela()
+                print("Livro emprestado com sucesso.")
+                voltar_menu()
         
-        escolha = input("\nDigite o livro que deseja emprestar: ").strip().title()
         
-        if escolha in biblioteca['emprestados']:
-            print("Livro já emprestado.")
-            continue
-            
-        elif escolha not in biblioteca['livros']:
-            print("O livro não está listado.")
-            continue
-            
-        else:
-            biblioteca['emprestados'].append(escolha)
-            print("Livro emprestado com sucesso.")
-            input("Para voltar ao menu, pressione ENTER: ")
-            return
-    
 def devolver_livro():
     
     limpar_tela()
     
     if not biblioteca['emprestados']:
         print("Não há livros para serem devolvidos.")
-        input("Para voltar ao menu, pressione ENTER: ")
-        limpar_tela()
-        return
-    
-    for item in biblioteca['emprestados']:
-        print(item)
+        voltar_menu()
         
-    escolha = input("Digite o livro que deseja devolver: ").strip().title()
-    
-    if escolha not in biblioteca['emprestados']:
-        print("Este livro não está listado.")
-        
-    elif escolha in biblioteca['emprestados']:
-         biblioteca['emprestados'].remove(escolha)
-         print("Livro devolvido com sucesso.")
-         
     else:
-         print("Este livro não está emprestado")
-         
-    input("Para voltar ao menu, pressione ENTER: ")
-    limpar_tela()
-    return
     
+        for item in biblioteca['emprestados']:
+            print(item)
+            
+        escolha = input("Digite o livro que deseja devolver: ").strip().title()
+        
+        if escolha not in biblioteca['emprestados']:
+            print("Este livro não está listado.")
+            
+        elif escolha in biblioteca['emprestados']:
+             biblioteca['emprestados'].remove(escolha)
+             print("Livro devolvido com sucesso.")
+             
+        else:
+             print("Este livro não está emprestado")
+             
+        voltar_menu()
+
     
 def editar_livro():
-    limpar_tela()
-    print("olá")
     
+    limpar_tela()
+    
+    if not biblioteca['livros']:
+        print("Não há livros para serem editados.")
+        voltar_menu()
+        
+    else:
+        
+        
+        
+        while True:
+            
+            print("Livros disponíveis: \n")
+            mostrar_livros()
+            
+            escolha = input("\nDigite o livro que deseja editar: ").strip().title()
+            
+            if escolha not in biblioteca['livros']:
+                limpar_tela()
+                print("Este livro não está na lista.")
+            
+            else:
+                novo_nome = input("Digite o novo nome: ").strip().title()
+                
+                if novo_nome in biblioteca['livros']:
+                    print("Já existe um livro com esse nome.")
+                    continue
+                
+                else:
+                    indice = biblioteca['livros'].index(escolha)
+                    biblioteca['livros'][indice] = novo_nome
+                    
+                
+            if escolha in biblioteca['emprestados']:
+                indice = biblioteca['emprestados'].index(escolha)
+                biblioteca['emprestados'][indice] = novo_nome
+                
+            limpar_tela()
+                
+            print("Nome do livro atualizado com sucesso.\n")
+            
+            mostrar_livros()
+                
+            voltar_menu()
+        
     
 def remover_livro():
+    
     limpar_tela()
-    print("olá")
     
+    if not biblioteca['livros']:
+        print("Não há livros listados.")
+        voltar_menu()
     
+    else:
+        while True:
+            
+            print("Livros disponíveis: \n")
+            
+            mostrar_livros()
+            
+            escolha = input("\nDigite o nome do livro que deseja remover: ").strip().title()
+            
+            if escolha not in biblioteca['livros']:
+                print("Este livro não está listado.")
+                limpar_tela()
+                continue
+            
+            biblioteca['livros'].remove(escolha)
+            
+            if escolha in biblioteca['emprestados']:
+                biblioteca['emprestados'].remove(escolha)
+            
+            limpar_tela()
+            print("Livro removido com sucesso.")
+            
+            if not biblioteca['livros']:
+                print('\nNão há livros listados.')
+                
+            else:
+                mostrar_livros()
+                
+            voltar_menu()
+
+
 def buscar_livro():
+    
     limpar_tela()
-    print("olá")
+    
+    if not biblioteca['livros']:
+        print("Não há livros para serem buscados.")
+        voltar_menu()
+        
+    else:
+        mostrar_livros()
     
     
 def adicionados():
     
     limpar_tela()
     
-    print("Livros adicionados: ")
-    
     if not biblioteca['livrosadd']:
         print("Nenhum livro foi adicionado.")
-        input("Para voltar ao menu, pressione ENTER: ")
-        limpar_tela()
-        return
+        voltar_menu()
         
     else:
+        print("Livros adicionados: ")
         for item in biblioteca['livrosadd']:
             print(item)
             
-        input("Para voltar ao menu, pressione ENTER: ")
-        limpar_tela()
-        return
+        voltar_menu()
 
 
 def sair():
