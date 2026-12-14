@@ -1,6 +1,6 @@
 # Sistema de Biblioteca em Python
 
-Sistema de gerenciamento de livros executado no terminal. Permite cadastrar, consultar, emprestar e devolver livros, com os dados salvos em arquivos de texto.
+Sistema de gerenciamento de livros executado no terminal. Permite cadastrar, consultar, emprestar, devolver e editar livros, com os dados salvos em arquivos de texto.
 
 ## Funcionalidades
 
