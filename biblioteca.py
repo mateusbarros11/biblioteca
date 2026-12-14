@@ -5,7 +5,6 @@ def carregar_dados():
         with open("livros.txt", "r", encoding="utf-8") as arq:
             for linha in arq:
                 biblioteca['livros'].append(linha.strip())
-                biblioteca['livrosadd'].append(linha.strip())
                 
     except FileNotFoundError:
         pass
@@ -18,6 +17,21 @@ def carregar_dados():
                 
     except FileNotFoundError:
         pass
+    
+    try:
+        with open("adicionados.txt", "r", encoding="utf-8") as arq:
+            for linha in arq:
+                biblioteca['livrosadd'].append(linha.strip())
+                
+    except FileNotFoundError:
+        pass
+    
+    for livro in biblioteca['emprestados']:
+        if livro not in biblioteca['livros']:
+            print(f'Inconsistência encontrada: {livro}')
+            
+    if len(biblioteca['emprestados']) != len(set(biblioteca['emprestados'])):
+        print("Inconsistência encontrada: livros emprestados duplicados.")
 
 def salvar_dados():
     
@@ -27,6 +41,10 @@ def salvar_dados():
             
     with open("emprestados.txt", "w", encoding="utf-8") as arq:
         for livro in biblioteca['emprestados']:
+            arq.write(livro + "\n")
+            
+    with open("adicionados.txt", "w", encoding="utf-8") as arq:
+        for livro in biblioteca['livrosadd']:
             arq.write(livro + "\n")
 
 def voltar_menu():
@@ -50,8 +68,6 @@ def limpar_tela():
 
     
 def menu():
-    
-    limpar_tela()
     
     while True:
         
@@ -80,8 +96,16 @@ def cadastrar_livro():
     limpar_tela()
     
     while True:
+        
+        while True:
     
-        escolha = input("Digite o livro que deseja cadastrar: ").strip().title()
+            escolha = input("Digite o nome do livro que deseja cadastrar: ").strip().title()
+            
+            if not escolha:
+                print("Digite um nome válido")
+                continue
+            
+            break
         
         if escolha in biblioteca['livros']:
             print("Livro já cadastrado.")
@@ -90,6 +114,10 @@ def cadastrar_livro():
         else:
             biblioteca['livros'].append(escolha)
             biblioteca['livrosadd'].append(escolha)
+            
+            if len(biblioteca['livrosadd']) > 10:
+                biblioteca['livrosadd'].pop(0)
+                
             limpar_tela()
             print("Livro cadastrado com sucesso.\n")
             
@@ -125,19 +153,33 @@ def emprestar_livro():
         voltar_menu()
         return
     
+    elif len(biblioteca['emprestados']) == len(biblioteca['livros']):
+        print("Todos os livros foram emprestados.")
+        voltar_menu()
+        return
+    
     else:
         print("Livros cadastrados:\n")
         mostrar_livros()
         
         while True:
             
-            escolha = input("\nDigite o livro que deseja emprestar: ").strip().title()
+            while True:
+                
+                escolha = input("\nDigite o livro que deseja emprestar: ").strip().title()
+                
+                if not escolha:
+                    print("Digite um nome válido")
+                    continue
             
+                break
+
             if escolha in biblioteca['emprestados']:
                 print("Livro já emprestado.")
                 continue
                 
             elif escolha not in biblioteca['livros']:
+                limpar_tela()
                 print("O livro não está listado.")
                 continue
                 
@@ -165,19 +207,34 @@ def devolver_livro():
         print("Livros emprestados:\n")
         for item in biblioteca['emprestados']:
             print(item)
-            
-        escolha = input("\nDigite o livro que deseja devolver: ").strip().title()
         
-        if escolha not in biblioteca['emprestados']:
-            print("Este livro não está emprestado.")
+        
+        while True:
             
-        elif escolha in biblioteca['emprestados']:
-             biblioteca['emprestados'].remove(escolha)
-             print("Livro devolvido com sucesso.")
+            while True:
+                
+                escolha = input("\nDigite o livro que deseja devolver: ").strip().title()
+            
+                if not escolha:
+                    print("Digite um nome válido.")
+                    continue
+                
+                break
+
+            if escolha not in biblioteca['emprestados']:
+                limpar_tela()
+                print("Este livro não foi emprestado.")
+                continue
+                
+            else:
+                 biblioteca['emprestados'].remove(escolha)
+                 limpar_tela()
+                 mostrar_livros()
+                 print("Livro devolvido com sucesso.")
              
-        salvar_dados()
-        voltar_menu()
-        return
+            salvar_dados()
+            voltar_menu()
+            return
 
     
 def editar_livro():
@@ -193,34 +250,54 @@ def editar_livro():
         
         while True:
             
+            
             print("Livros cadastrados: \n")
             mostrar_livros()
             
-            escolha = input("\nDigite o livro que deseja editar: ").strip().title()
+            while True:
+                
+                escolha = input("\nDigite o livro que deseja editar: ").strip().title()
             
+                if not escolha:
+                    print("Digite um nome válido.")
+                    continue
+                
+                break
+
             if escolha not in biblioteca['livros']:
                 limpar_tela()
                 print("Este livro não está na lista.")
             
             else:
-                novo_nome = input("Digite o novo nome: ").strip().title()
                 
-                if novo_nome in biblioteca['livros']:
-                    print("Já existe um livro com esse nome.")
-                    continue
+                while True:
+                    
+                    novo_nome = input("Digite o novo nome: ").strip().title()
                 
-                else:
-                    indice = biblioteca['livros'].index(escolha)
-                    biblioteca['livros'][indice] = novo_nome
+                    if not novo_nome:
+                        print("Digite um nome válido")
+                        continue
+                    
+
+                    if novo_nome == escolha:
+                        print("O novo nome é igual ao atual.")
+                        continue
+                        
+                    elif novo_nome in biblioteca['livros']:
+                        print("Já existe um livro com esse nome")
+                        continue
+                    
+                    break
+                    
+                
+            indice = biblioteca['livros'].index(escolha)
+            biblioteca['livros'][indice] = novo_nome
                     
                 
             if escolha in biblioteca['emprestados']:
                 indice = biblioteca['emprestados'].index(escolha)
                 biblioteca['emprestados'][indice] = novo_nome
                 
-            if escolha in biblioteca['livrosadd']:
-                indice_add = biblioteca['livrosadd'].index(escolha)
-                biblioteca['livrosadd'][indice_add] = novo_nome
                 
             limpar_tela()
                 
@@ -248,11 +325,19 @@ def remover_livro():
             
             mostrar_livros()
             
-            escolha = input("\nDigite o nome do livro que deseja remover: ").strip().title()
+            while True:
             
+                escolha = input("\nDigite o nome do livro que deseja remover: ").strip().title()
+                
+                if not escolha:
+                    print("Digite um nome válido.")
+                    continue
+                
+                break
+
             if escolha not in biblioteca['livros']:
-                print("Este livro não está listado.")
                 limpar_tela()
+                print("Este livro não está listado.")
                 continue
             
             biblioteca['livros'].remove(escolha)
@@ -262,9 +347,6 @@ def remover_livro():
             
             limpar_tela()
             print("Livro removido com sucesso.")
-            
-            if escolha in biblioteca['livrosadd']:
-                biblioteca['livrosadd'].remove(escolha)
             
             if not biblioteca['livros']:
                 print('\nNão há livros cadastrados.')
@@ -287,31 +369,35 @@ def buscar_livro():
         return
         
     else:
-        print("Livros cadastrados: \n")
-        mostrar_livros()
-        busca = input("\nDigite o nome do livro que deseja buscar: ").strip().title()
+        print(f"Total de livros cadastrados: {len(biblioteca['livros'])} cadastro(s)\n")
         
-        if busca not in biblioteca['livros']:
+        while True:
+            busca = input("\nDigite o nome do livro que deseja buscar: ").strip().title()
+            
+            if not busca:
                 
-            limpar_tela()
-            print(f'Resultados para a busca "{busca}":\n')
-            print("O livro não está na lista.\n")
+                print("Digite um nome válido.")
+                continue
             
-            
-        elif busca in biblioteca['emprestados']:
-            limpar_tela()
-            print(f'Resultados para a busca "{busca}":\n')
-            print(f'{busca} - Emprestado\n')
+            break
 
-        else:
-            limpar_tela()
-            print(f'Resultados para a busca "{busca}":\n')
-            print(f'{busca} - Disponível\n')
+        encontrado = False
         
-            
-        input("Para voltar ao menu, pressione ENTER: ")
         limpar_tela()
+        
+        print(f'Resultados para a busca "{busca}":\n')
+        
+        for livro in biblioteca['livros']:
+            if busca in livro:
+                print(livro)
+                encontrado = True
+                
+        if not encontrado:
+            print("Livro não encontrado.")
+            
+        voltar_menu()
         return
+
     
 def adicionados():
     
@@ -324,7 +410,7 @@ def adicionados():
         
     else:
         print("Livros adicionados: \n")
-        for item in biblioteca['livrosadd']:
+        for item in biblioteca['livrosadd'][::-1]:
             print(item)
             
         voltar_menu()
