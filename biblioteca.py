@@ -267,6 +267,7 @@ def editar_livro():
             if escolha not in biblioteca['livros']:
                 limpar_tela()
                 print("Este livro não está na lista.")
+                continue
             
             else:
                 
